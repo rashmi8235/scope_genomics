@@ -13,17 +13,18 @@ import requests
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
 
-# Maps the paper's three backbone families to their closest free-tier Groq equivalents
-# (see README for why: llama-3.3-70b-versatile is being phased out in favor of these).
+# Maps the paper's three backbone families to their closest free-tier Groq equivalents.
+# NOTE: qwen3-32b and llama-3.3-70b-versatile were deprecated by Groq on 2026-06-17 (both
+# return HTTP 404 "model not found" if called). Use the replacements below instead.
 MODEL_MAP = {
-    "qwen3": "qwen3-32b",
+    "qwen3": "qwen/qwen3.6-27b",
     "gpt-oss": "openai/gpt-oss-120b",
     "gpt-oss-small": "openai/gpt-oss-20b",
-    "llama-3.3": "llama-3.3-70b-versatile",
+    "llama-3.3": "openai/gpt-oss-120b",  # Groq's recommended replacement, no llama-3.3 equivalent left
 }
 
 
-def call_llm(prompt, model="qwen3-32b", max_tokens=2048, temperature=0.0, max_retries=5):
+def call_llm(prompt, model="qwen/qwen3.6-27b", max_tokens=2048, temperature=0.0, max_retries=5):
     api_key = os.environ.get("GROQ_API_KEY")
     if not api_key:
         raise RuntimeError("Set GROQ_API_KEY as an environment variable first.")
