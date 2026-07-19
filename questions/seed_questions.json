@@ -1,0 +1,92 @@
+[
+  {
+    "id": "seed_001",
+    "question": "For BRCA1 variants, classify each into a pathogenicity class (Benign, Likely benign, VUS, Likely pathogenic, or Pathogenic) based on the ClinVar significance text.",
+    "gene_filter": "BRCA1",
+    "source_column": "clinvar_significance_text",
+    "target_field": "pathogenicity_class",
+    "answer_type": "string",
+    "intent_category": "normalization_classification"
+  },
+  {
+    "id": "seed_002",
+    "question": "Among CYP2D6 rows, flag whether the ClinVar record is high-confidence based on its review status text.",
+    "gene_filter": "CYP2D6",
+    "source_column": "review_status_text",
+    "target_field": "is_high_confidence",
+    "answer_type": "boolean",
+    "intent_category": "schema_structural_labeling"
+  },
+  {
+    "id": "seed_003",
+    "question": "For TP53 variants, categorize the sequence-ontology consequence into missense, nonsense, frameshift, splice, synonymous, or other.",
+    "gene_filter": "TP53",
+    "source_column": "consequence_type",
+    "target_field": "variant_consequence_category",
+    "answer_type": "string",
+    "intent_category": "normalization_classification"
+  },
+  {
+    "id": "seed_004",
+    "question": "For CYP2C19 rows with a PharmGKB annotation, determine whether the annotated drug response is increased, decreased, or has no effect relative to normal metabolizers.",
+    "gene_filter": "CYP2C19",
+    "source_column": "pharmgkb_annotation_text",
+    "target_field": "drug_response_direction",
+    "answer_type": "string",
+    "intent_category": "structured_extraction"
+  },
+  {
+    "id": "seed_005",
+    "question": "For TPMT rows, flag whether the PharmGKB annotation text recommends a dose adjustment.",
+    "gene_filter": "TPMT",
+    "source_column": "pharmgkb_annotation_text",
+    "target_field": "requires_dose_adjustment",
+    "answer_type": "boolean",
+    "intent_category": "structured_extraction"
+  },
+  {
+    "id": "seed_006",
+    "question": "For DPYD rows, bucket the raw PharmGKB evidence level string into strong, moderate, or weak evidence tiers.",
+    "gene_filter": "DPYD",
+    "source_column": "pharmgkb_evidence_level",
+    "target_field": "evidence_tier",
+    "answer_type": "string",
+    "intent_category": "metadata_normalization_extraction"
+  },
+  {
+    "id": "seed_007",
+    "question": "For KRAS variants, bucket the gnomAD allele frequency into rare (<0.001), low-frequency (0.001-0.01), or common (>0.01).",
+    "gene_filter": "KRAS",
+    "source_column": "gnomad_allele_frequency",
+    "target_field": "frequency_bucket",
+    "answer_type": "string",
+    "intent_category": "bucketing_discretization"
+  },
+  {
+    "id": "seed_008",
+    "question": "For EGFR rows, group the associated disease name into a coarse disease category (oncology, cardiovascular, neurological, metabolic, or other).",
+    "gene_filter": "EGFR",
+    "source_column": "disease_name",
+    "target_field": "disease_category",
+    "answer_type": "string",
+    "intent_category": "metadata_normalization_extraction"
+  },
+  {
+    "id": "seed_009",
+    "question": "For SLCO1B1 rows, list all drugs mentioned in the PharmGKB annotation whose response is affected, beyond the primary drug named in the row.",
+    "gene_filter": "SLCO1B1",
+    "source_column": "pharmgkb_annotation_text",
+    "target_field": "additional_affected_drugs",
+    "answer_type": "list",
+    "intent_category": "structured_extraction"
+  },
+  {
+    "id": "seed_010",
+    "question": "For VKORC1 rows, classify variants into a pathogenicity class using the ClinVar significance text; return null if no ClinVar record is present for that row.",
+    "gene_filter": "VKORC1",
+    "source_column": "clinvar_significance_text",
+    "target_field": "pathogenicity_class",
+    "answer_type": "string",
+    "intent_category": "normalization_classification"
+  }
+]

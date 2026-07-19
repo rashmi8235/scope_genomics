@@ -1,0 +1,66 @@
+"""
+Thin wrapper around Groq's OpenAI-SDK-compatible free-tier API.
+Handles the free tier's per-model rate limits (roughly 30 RPM / ~1000 RPD on the 70B+/120B class
+models as of mid-2026) with exponential backoff on HTTP 429.
+
+Set GROQ_API_KEY as an environment variable before use.
+"""
+import json
+import os
+import time
+
+import requests
+
+GROQ_BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+# Maps the paper's three backbone families to their closest free-tier Groq equivalents
+# (see README for why: llama-3.3-70b-versatile is being phased out in favor of these).
+MODEL_MAP = {
+    "qwen3": "qwen3-32b",
+    "gpt-oss": "openai/gpt-oss-120b",
+    "gpt-oss-small": "openai/gpt-oss-20b",
+    "llama-3.3": "llama-3.3-70b-versatile",
+}
+
+
+def call_llm(prompt, model="qwen3-32b", max_tokens=2048, temperature=0.0, max_retries=5):
+    api_key = os.environ.get("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("Set GROQ_API_KEY as an environment variable first.")
+
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+        "top_p": 1.0,
+    }
+
+    for attempt in range(max_retries):
+        resp = requests.post(GROQ_BASE_URL, headers=headers, json=payload, timeout=60)
+        if resp.status_code == 429:
+            wait = int(resp.headers.get("retry-after", 2 ** attempt))
+            time.sleep(wait)
+            continue
+        resp.raise_for_status()
+        content = resp.json()["choices"][0]["message"]["content"]
+        return content
+    raise RuntimeError(f"Exceeded retries for model={model}")
+
+
+def parse_json_response(raw_text):
+    """LLMs occasionally wrap JSON in markdown fences or add stray text; strip defensively."""
+    text = raw_text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.lower().startswith("json"):
+            text = text[4:]
+    text = text.strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start, end = text.find("{"), text.rfind("}")
+        if start != -1 and end != -1:
+            return json.loads(text[start:end + 1])
+        raise
