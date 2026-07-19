@@ -51,8 +51,13 @@ def call_llm(prompt, model="qwen/qwen3.6-27b", max_tokens=2048, temperature=0.0,
 
 
 def parse_json_response(raw_text):
-    """LLMs occasionally wrap JSON in markdown fences or add stray text; strip defensively."""
+    """LLMs occasionally wrap JSON in markdown fences, a <think> block, or add stray text; strip defensively."""
     text = raw_text.strip()
+
+    # strip <think>...</think> reasoning block if present (e.g. Qwen3.6 reasoning mode)
+    if "<think>" in text and "</think>" in text:
+        text = text.split("</think>", 1)[1].strip()
+
     if text.startswith("```"):
         text = text.strip("`")
         if text.lower().startswith("json"):
