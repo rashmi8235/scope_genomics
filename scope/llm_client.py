@@ -38,6 +38,15 @@ def call_llm(prompt, model="qwen/qwen3.6-27b", max_tokens=2048, temperature=0.0,
         "top_p": 1.0,
     }
 
+    # Suppress reasoning tokens where possible -- our prompts need clean JSON output, not a
+    # visible <think> block, and reasoning tokens burn through the free-tier daily token budget
+    # fast across hundreds of pipeline calls. See https://console.groq.com/docs/reasoning.
+    if "qwen" in model:
+        payload["reasoning_effort"] = "none"  # fully disables reasoning tokens for Qwen3.6
+    elif "gpt-oss" in model:
+        payload["reasoning_effort"] = "low"   # gpt-oss has no "none"; "low" minimizes it
+        payload["include_reasoning"] = False  # strips reasoning field from the response
+
     for attempt in range(max_retries):
         resp = requests.post(GROQ_BASE_URL, headers=headers, json=payload, timeout=60)
         if resp.status_code == 429:
@@ -54,7 +63,8 @@ def parse_json_response(raw_text):
     """LLMs occasionally wrap JSON in markdown fences, a <think> block, or add stray text; strip defensively."""
     text = raw_text.strip()
 
-    # strip <think>...</think> reasoning block if present (e.g. Qwen3.6 reasoning mode)
+    # strip <think>...</think> reasoning block if present (belt-and-suspenders: reasoning_effort
+    # should already suppress this, but keep the strip in case a model still emits one)
     if "<think>" in text and "</think>" in text:
         text = text.split("</think>", 1)[1].strip()
 
